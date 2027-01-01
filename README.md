@@ -70,6 +70,35 @@ The images are sent to TrustMesh and Sightengine only when you press the button.
 | `/api/verify` | POST | Needed only to register an image | AI check, duplicate match and certificate |
 | `/api/hash` | POST | Required | Returns the image's difference hash |
 
+## Accuracy
+
+Measured on the 500 photos of [BSDS500](https://github.com/BIDS/BSDS500): 250 registered, 4,500 edited copies checked.
+
+| Edit | Found |
+|---|---|
+| Strong compression | 100% |
+| Resized to 25% | 100% |
+| Blurred | 100% |
+| 30% brighter | 100% |
+| Black and white | 100% |
+| Small caption | 100% |
+| White border, 5% a side | 10.4% |
+| Turned 90 degrees | 100% |
+| Turned 180 degrees | 100% |
+| Mirrored | 100% |
+| Mirrored, then compressed | 100% |
+| Tilted 2 degrees | 87.6% |
+| Tilted 5 degrees | 32% |
+| Tilted 10 degrees | 2.8% |
+| Cropped by 5% | 99.6% |
+| Cropped by 10% | 80% |
+| Cropped by 20% | 9.6% |
+| Cropped by 30% | 1.2% |
+
+Of 250 photos that were never registered, 8 (3.2%) matched by mistake.
+
+Run it with `npm run benchmark -- path/to/photos`.
+
 ## Known limits
 
 - The extension skips images over 4 MB.

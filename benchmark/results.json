@@ -1,0 +1,135 @@
+{
+  "date": "2027-01-01",
+  "registered": 250,
+  "editedCopies": 4500,
+  "unregistered": 250,
+  "falseMatches": 8,
+  "edits": [
+    {
+      "group": "Quality",
+      "name": "Strong compression",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Quality",
+      "name": "Resized to 25%",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Quality",
+      "name": "Blurred",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Colour",
+      "name": "30% brighter",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Colour",
+      "name": "Black and white",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Added",
+      "name": "Small caption",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Added",
+      "name": "White border, 5% a side",
+      "found": 26,
+      "wrong": 2,
+      "total": 250
+    },
+    {
+      "group": "Turned",
+      "name": "Turned 90 degrees",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Turned",
+      "name": "Turned 180 degrees",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Turned",
+      "name": "Mirrored",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Turned",
+      "name": "Mirrored, then compressed",
+      "found": 250,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Tilted",
+      "name": "Tilted 2 degrees",
+      "found": 219,
+      "wrong": 3,
+      "total": 250
+    },
+    {
+      "group": "Tilted",
+      "name": "Tilted 5 degrees",
+      "found": 80,
+      "wrong": 9,
+      "total": 250
+    },
+    {
+      "group": "Tilted",
+      "name": "Tilted 10 degrees",
+      "found": 7,
+      "wrong": 29,
+      "total": 250
+    },
+    {
+      "group": "Cropped",
+      "name": "Cropped by 5%",
+      "found": 249,
+      "wrong": 0,
+      "total": 250
+    },
+    {
+      "group": "Cropped",
+      "name": "Cropped by 10%",
+      "found": 200,
+      "wrong": 2,
+      "total": 250
+    },
+    {
+      "group": "Cropped",
+      "name": "Cropped by 20%",
+      "found": 24,
+      "wrong": 3,
+      "total": 250
+    },
+    {
+      "group": "Cropped",
+      "name": "Cropped by 30%",
+      "found": 3,
+      "wrong": 0,
+      "total": 250
+    }
+  ]
+}
