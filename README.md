@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TrustMesh Sentinel
 
-## Getting Started
+A web portal and Chrome extension that flag AI-generated images and check whether an image has been registered before.
 
-First, run the development server:
+## Features
+
+- **AI check:** sends the image to the Sightengine API and flags scores above 60%.
+- **Near-duplicate matching:** compares 64-bit difference hashes by Hamming distance, so it can match resized or recompressed copies.
+- **Certificates:** a signed-in user gets a certificate with a unique ID for a new image that passes the AI check. If the check is unavailable, no certificate is issued.
+- **Chrome extension:** labels images on a page as Verified, Unverified or AI Generated.
+
+## Tech stack
+
+Next.js, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Clerk, Sharp, Sightengine API, Chrome Extension (Manifest V3)
+
+## How verification works
+
+1. The image is checked by Sightengine.
+2. Sharp shrinks it to 9x8 greyscale, and each pixel is compared with the one to its right to make a 64-bit hash.
+3. The hash is compared with every registered image. A distance of 12 bits or less counts as a match.
+4. If there is no match, the AI check passed and the user is signed in, the hash and certificate are saved.
+
+## Run locally
+
+You need Node.js 20.9 or later, a PostgreSQL database, and Clerk and Sightengine accounts.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/souravg222551/trustmesh-portal.git
+cd trustmesh-portal
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a `.env` file:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```env
+DATABASE_URL=
+DIRECT_URL=
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_SECRET_KEY=
+SIGHTENGINE_USER=
+SIGHTENGINE_SECRET=
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Then create the tables and start the app:
 
-## Learn More
+```bash
+npx prisma generate
+npx prisma db push
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open http://localhost:3000.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Chrome extension
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Open `chrome://extensions` and turn on Developer mode.
+2. Select "Load unpacked" and choose the `extension` folder.
 
-## Deploy on Vercel
+## API
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Route | Method | Sign-in | Purpose |
+|---|---|---|---|
+| `/api/verify` | POST | Needed only to register an image | AI check, duplicate match and certificate |
+| `/api/hash` | POST | Required | Returns the image's difference hash |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Known limits
+
+- The extension calls `http://localhost:3000`, so it works only with a local server.
+- Each check compares the image with every registered hash, which will be slow for a large registry.
+- AI detection can be wrong. A certificate is not proof that an image is real.
+
+## Author
+
+Sourav Gupta

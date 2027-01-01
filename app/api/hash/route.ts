@@ -1,17 +1,21 @@
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
-import fs from 'fs';
-import path from 'path';
+import { auth } from '@clerk/nextjs/server';
 
 export async function POST(request: Request) {
   try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json({ success: false, error: 'Sign in required' }, { status: 401 });
+    }
+
     const data = await request.formData();
     const file = data.get('file') as File;
     if (!file) return NextResponse.json({ success: false, error: 'No file' }, { status: 400 });
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // 1. Generate the Difference Hash
+    // Generate the Difference Hash
     const { data: pixels } = await sharp(buffer)
       .resize(9, 8, { fit: 'fill' })
       .grayscale()
@@ -25,14 +29,6 @@ export async function POST(request: Request) {
       }
     }
     const hexHash = BigInt("0b" + hash).toString(16).padStart(16, '0');
-
-    // 2. AUTO-REGISTER: Save to registry.json
-    const registryPath = path.join(process.cwd(), 'registry.json');
-    if (!fs.existsSync(registryPath)) fs.writeFileSync(registryPath, JSON.stringify({}));
-
-    const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
-    registry[hexHash] = "Sourav Gupta (Verified Content)";
-    fs.writeFileSync(registryPath, JSON.stringify(registry, null, 2));
 
     return NextResponse.json({ success: true, hash: hexHash });
   } catch (error: any) {

@@ -1,9 +1,10 @@
 import { prisma } from "@/lib/prisma";
 import PrintButton from "./PrintButton";
 
-export default async function CertificatePage({ params }: any) {
+export default async function CertificatePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const certificate = await prisma.certificate.findFirst({
-    where: { certificateId: params.id }
+    where: { certificateId: id }
   });
 
   if (!certificate) {
@@ -12,7 +13,7 @@ export default async function CertificatePage({ params }: any) {
         <div style={{ textAlign:'center' }}>
           <div style={{ fontSize:64, marginBottom:16 }}>🔍</div>
           <h1 style={{ fontSize:24, color:'#f87171', marginBottom:8 }}>Certificate Not Found</h1>
-          <p style={{ color:'#64748b', fontFamily:'sans-serif' }}>ID: <code style={{ color:'#94a3b8' }}>{params.id}</code></p>
+          <p style={{ color:'#64748b', fontFamily:'sans-serif' }}>ID: <code style={{ color:'#94a3b8' }}>{id}</code></p>
         </div>
       </div>
     );
