@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'TrustMesh Portal',
-  description: 'AI Media Verification',
+  title: 'TrustMesh: check an image before you trust it',
+  description: 'See if an image looks AI-generated or is already registered, and get a certificate for your own images.',
 };
 
 export default function RootLayout({

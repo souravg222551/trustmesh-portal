@@ -6,6 +6,7 @@ A web portal and Chrome extension that flag AI-generated images and check whethe
 
 ## Features
 
+- **Free check:** anyone can check an image without an account. An account is needed only to register one.
 - **AI check:** sends the image to the Sightengine API and flags scores above 60%.
 - **Near-duplicate matching:** compares 64-bit difference hashes by Hamming distance, so it can match resized, recompressed, rotated and mirrored copies.
 - **Certificates:** a signed-in user gets a certificate with a unique ID for a new image that passes the AI check. If the check is unavailable, no certificate is issued.
@@ -79,3 +80,7 @@ The images are sent to TrustMesh and Sightengine only when you press the button.
 ## Author
 
 Sourav Gupta
+
+## Example images
+
+The coffee photo is by Rachel Michetti (CC0), and the rocket photo is by SpaceX (public domain).

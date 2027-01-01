@@ -36,7 +36,7 @@ async function detectAIGenerated(buffer: Buffer): Promise<AICheck> {
     }
 
     if (aiScore > 0.60) {
-      return { checked: true, isAI: true, reason: `AI Detected: ${Math.round(aiScore * 100)}%` };
+      return { checked: true, isAI: true, reason: `AI score: ${Math.round(aiScore * 100)}%` };
     }
     return { checked: true, isAI: false, reason: "" };
   } catch (error) {
@@ -119,6 +119,7 @@ export async function POST(request: Request) {
       isAI: aiCheck.isAI,
       aiReason: aiCheck.reason,
       distance: lowestDistance,
+      hash: generatedHash,
       certificateId,
     });
 
