@@ -56,22 +56,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 18px;
+      font-size: 14px;
       font-weight: 600;
-      color: #22c55e; /* Green */
-    }
-    .pulse {
-      width: 12px;
-      height: 12px;
-      background-color: #22c55e;
-      border-radius: 50%;
-      box-shadow: 0 0 10px #22c55e;
-      animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
-      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
     }
     .btn {
       display: block;
@@ -86,6 +72,14 @@
       cursor: pointer;
       transition: background-color 0.2s;
     }
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .btn-secondary {
+      margin-top: 10px;
+      background-color: #334155;
+    }
     .btn:hover {
       background-color: #2563eb;
     }
@@ -98,15 +92,14 @@
   </div>
   <div class="content">
     <div class="status-card">
-      <div class="status-header">Network Status</div>
-      <div class="status-value">
-        <div class="pulse"></div>
-        Active & Scanning
-      </div>
+      <div class="status-header">Status</div>
+      <div class="status-value" id="status" role="status">Ready</div>
     </div>
-    <button class="btn" id="openPortalBtn">Launch Portal</button>
+    <button class="btn" id="scanBtn">Check images on this page</button>
+    <button class="btn btn-secondary" id="openPortalBtn">Open TrustMesh</button>
   </div>
   
+  <script src="config.js"></script>
   <script src="popup.js"></script> 
 </body>
 </html>

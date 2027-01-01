@@ -435,7 +435,7 @@ export default function CertificationPortal() {
         <span className="text-blue-400">🧩</span> Get the TrustMesh Sentinel
       </h2>
       <p className="text-sm text-gray-400 max-w-md">
-        Download our beta Chrome Extension to automatically verify images across the web. Install manually via Developer Mode.
+        Download our beta Chrome extension to check the images on any page. Images are sent to TrustMesh only when you press the button.
       </p>
     </div>
     
