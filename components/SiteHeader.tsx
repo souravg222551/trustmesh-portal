@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { Show, SignInButton, UserButton } from '@clerk/nextjs';
 
 export default function SiteHeader() {
@@ -12,6 +13,7 @@ export default function SiteHeader() {
         <nav className="flex items-center gap-5 text-sm font-medium">
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/#how" className="hidden hover:text-teal hover:underline sm:block">How it works</a>
+          <Link href="/accuracy" className="hidden hover:text-teal hover:underline sm:block">Accuracy</Link>
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a href="/#extension" className="hidden hover:text-teal hover:underline sm:block">Chrome extension</a>
           <Show when="signed-in"><UserButton /></Show>

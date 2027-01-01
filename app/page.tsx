@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Fingerprint from '@/components/Fingerprint';
 import ImageChecker from '@/components/ImageChecker';
 import SiteFooter from '@/components/SiteFooter';
@@ -48,8 +49,9 @@ export default function HomePage() {
             <div className="mt-10 max-w-prose border-t border-line pt-6">
               <h3 className="font-bold">What it cannot do</h3>
               <p className="mt-1 text-muted">
-                Large crops and tilted copies can be missed, and AI detection can be wrong. A certificate shows who registered an image first here. It does not prove who made it.
+                Large crops and tilted copies can be missed, and sometimes two different images match by mistake. AI detection can also be wrong. A certificate shows who registered an image first here. It does not prove who made it.
               </p>
+              <Link href="/accuracy" className="mt-3 inline-block font-medium text-teal underline">See the accuracy test</Link>
             </div>
           </div>
         </section>
