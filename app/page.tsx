@@ -125,7 +125,7 @@ export default function CertificationPortal() {
     <div class="corner bl"></div><div class="corner br"></div>
     <div class="watermark">VERIFIED</div>
     <div class="logo-text">TrustMesh</div>
-    <div class="logo-sub">Digital Media Certification Authority</div>
+    <div class="logo-sub">Digital Media Registry</div>
     <div class="divider"></div>
     <div class="cert-title">Certificate of Media Authentication</div>
     <div class="cert-id">ID: ${certId}</div>

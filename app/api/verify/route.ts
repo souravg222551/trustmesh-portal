@@ -1,18 +1,8 @@
 import { NextResponse } from 'next/server';
-import sharp from 'sharp';
 import { prisma } from '@/lib/prisma';
+import { compareHashes, computeAllHashes } from '@/lib/dhash';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { randomUUID } from 'crypto';
-
-function getHammingDistance(hex1: string, hex2: string): number {
-  let xor = BigInt("0x" + hex1) ^ BigInt("0x" + hex2);
-  let distance = 0;
-  while (xor > BigInt(0)) {
-    distance += Number(xor & BigInt(1));
-    xor >>= BigInt(1);
-  }
-  return distance;
-}
 
 type AICheck = { checked: boolean; isAI: boolean; reason: string };
 
@@ -72,33 +62,26 @@ export async function POST(request: Request) {
     // 1. Run AI Detection
     const aiCheck = await detectAIGenerated(buffer);
 
-    // 2. Generate perceptual hash (dHash)
-    const { data: pixels } = await sharp(buffer)
-      .resize(9, 8, { fit: 'fill' }).grayscale().raw().toBuffer({ resolveWithObject: true });
+    // 2. Generate perceptual hashes (dHash). The first one is the image as uploaded.
+    const hashes = await computeAllHashes(buffer);
+    const generatedHash = hashes[0];
 
-    let hashBitString = "";
-    for (let y = 0; y < 8; y++) {
-      for (let x = 0; x < 8; x++) {
-        hashBitString += pixels[y * 9 + x] < pixels[y * 9 + x + 1] ? "1" : "0";
-      }
-    }
-    const generatedHash = BigInt("0b" + hashBitString).toString(16).padStart(16, '0');
-
-    // 3. Check for duplicates
+    // 3. Check for duplicates, including turned and mirrored copies
     const allRegistered = await prisma.imageRegistry.findMany();
     let bestMatch = null;
+    let bestMatchDistance = 64;
     let lowestDistance = 64;
 
     for (const entry of allRegistered) {
-      const distance = getHammingDistance(generatedHash, entry.hash);
-      if (distance < lowestDistance) {
-        lowestDistance = distance;
+      const { isCopy, distance } = compareHashes(hashes, entry.hash);
+      lowestDistance = Math.min(lowestDistance, distance);
+      if (isCopy && distance < bestMatchDistance) {
         bestMatch = entry;
+        bestMatchDistance = distance;
       }
     }
 
-    const AUTHENTIC_THRESHOLD = 12;
-    const isVerified = lowestDistance <= AUTHENTIC_THRESHOLD;
+    const isVerified = bestMatch !== null;
 
     // 4. Save new unique real image + generate certificate
     let certificateId: string | null = null;
@@ -139,8 +122,8 @@ export async function POST(request: Request) {
       certificateId,
     });
 
-  } catch (error: any) {
+  } catch (error) {
     console.error("API Error:", error);
-    return NextResponse.json({ status: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ status: false, error: 'TrustMesh is not available right now. Please try again later.' }, { status: 500 });
   }
 }
