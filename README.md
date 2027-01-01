@@ -2,12 +2,14 @@
 
 A web portal and Chrome extension that flag AI-generated images and check whether an image has been registered before.
 
+**Live demo:** https://trustmesh-portal.vercel.app
+
 ## Features
 
 - **AI check:** sends the image to the Sightengine API and flags scores above 60%.
 - **Near-duplicate matching:** compares 64-bit difference hashes by Hamming distance, so it can match resized or recompressed copies.
 - **Certificates:** a signed-in user gets a certificate with a unique ID for a new image that passes the AI check. If the check is unavailable, no certificate is issued.
-- **Chrome extension:** labels images on a page as Verified, Unverified or AI Generated.
+- **Chrome extension:** press a button to label up to 10 images on screen as Verified, Unverified or AI Generated.
 
 ## Tech stack
 
@@ -55,6 +57,9 @@ Open http://localhost:3000.
 
 1. Open `chrome://extensions` and turn on Developer mode.
 2. Select "Load unpacked" and choose the `extension` folder.
+3. Open a page, click the TrustMesh icon and select "Check images on this page".
+
+The images are sent to TrustMesh and Sightengine only when you press the button. To use a local server, change `PORTAL_URL` in `extension/config.js`.
 
 ## API
 
@@ -65,7 +70,7 @@ Open http://localhost:3000.
 
 ## Known limits
 
-- The extension calls `http://localhost:3000`, so it works only with a local server.
+- The extension skips images over 4 MB.
 - Each check compares the image with every registered hash, which will be slow for a large registry.
 - AI detection can be wrong. A certificate is not proof that an image is real.
 
