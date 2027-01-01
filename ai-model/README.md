@@ -1,0 +1,7 @@
+# AI image detector
+
+`train.ipynb` fine-tunes [DINOv2](https://huggingface.co/facebook/dinov2-base) to estimate if an image is real or AI-made. It uses a small part of the [OpenFake](https://huggingface.co/datasets/ComplexDataLab/OpenFake) dataset and runs on a free GPU in Google Colab or Kaggle.
+
+The model is tested on AI tools that it never saw in training, and on images people posted on Reddit.
+
+OpenFake has a CC BY-NC 4.0 licence, so a model trained on it is for non-commercial use only. The live site does not use this model yet.
