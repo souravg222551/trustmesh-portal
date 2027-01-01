@@ -6,6 +6,7 @@ import { Show, SignInButton, UserButton, useUser } from "@clerk/nextjs";
 
 type ResultData = {
   verified: boolean;
+  aiChecked: boolean;
   isAI: boolean;
   aiReason: string;
   creator: string;
@@ -48,8 +49,6 @@ export default function CertificationPortal() {
 
     const formData = new FormData();
     formData.append('file', selectedImage);
-    formData.append('creatorName', user?.fullName || 'Authenticated User');
-    formData.append('userId', user?.id || '');
     formData.append('title', meta.title);
     formData.append('description', meta.description);
     formData.append('location', meta.location);
@@ -60,7 +59,7 @@ export default function CertificationPortal() {
       const data = await response.json();
 
       if (data.status) {
-        setResult({ verified: data.verified, isAI: data.isAI, aiReason: data.aiReason, creator: data.creator, distance: data.distance, certificateId: data.certificateId || null });
+        setResult({ verified: data.verified, aiChecked: data.aiChecked, isAI: data.isAI, aiReason: data.aiReason, creator: data.creator, distance: data.distance, certificateId: data.certificateId || null });
         setStatus('done');
       } else {
         alert('Certification failed: ' + data.error);
@@ -75,14 +74,14 @@ export default function CertificationPortal() {
   };
 
   const handleDownloadCertificate = () => {
-    if (!result) return;
+    if (!result?.certificateId) return;
     const printWindow = window.open('', '_blank');
     if (!printWindow) return;
 
     const certDate = new Date().toLocaleDateString('en-US', { year:'numeric', month:'long', day:'numeric' });
-    const certId = result.certificateId || `TM-${Date.now().toString(36).toUpperCase()}`;
-    const statusColor = result.isAI ? '#a855f7' : result.verified ? '#22c55e' : '#3b82f6';
-    const statusLabel = result.isAI ? 'AI GENERATED' : result.verified ? 'PREVIOUSLY REGISTERED' : 'CERTIFIED AUTHENTIC';
+    const certId = result.certificateId;
+    const statusColor = '#3b82f6';
+    const statusLabel = 'CERTIFIED AUTHENTIC';
 
     printWindow.document.write(`<!DOCTYPE html>
 <html>
@@ -155,6 +154,7 @@ export default function CertificationPortal() {
     if (!result) return null;
     if (result.isAI) return { label: '🤖 AI Generated', sublabel: result.aiReason, border: 'border-purple-500', bg: 'bg-purple-500/10', text: 'text-purple-300', dot: 'bg-purple-400' };
     if (result.verified) return { label: '✅ Previously Registered', sublabel: `Registered by ${result.creator}`, border: 'border-green-500', bg: 'bg-green-500/10', text: 'text-green-300', dot: 'bg-green-400' };
+    if (!result.certificateId) return { label: '⚠️ Not Certified', sublabel: result.aiChecked ? 'No certificate was issued' : 'The AI check is unavailable. Please try again later.', border: 'border-yellow-500', bg: 'bg-yellow-500/10', text: 'text-yellow-300', dot: 'bg-yellow-400' };
     return { label: '📋 Certified & Registered', sublabel: 'New content saved to database', border: 'border-blue-500', bg: 'bg-blue-500/10', text: 'text-blue-300', dot: 'bg-blue-400' };
   };
 
@@ -380,13 +380,13 @@ export default function CertificationPortal() {
 
                     {/* Actions */}
                     <div className="grid grid-cols-2 gap-3 mt-2">
-                      <button
+                      {result.certificateId && <button
                         onClick={handleDownloadCertificate}
                         className="py-3 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2"
                         style={{ background: 'linear-gradient(135deg, #3b82f6, #6366f1)', boxShadow: '0 4px 20px rgba(59,130,246,0.25)' }}
                       >
                         ⬇ Download Certificate
-                      </button>
+                      </button>}
                       {result?.certificateId && (
                         <a
                           href={`/certificate/${result.certificateId}`}

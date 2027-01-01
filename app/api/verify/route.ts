@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { prisma } from '@/lib/prisma';
-import { auth } from '@clerk/nextjs/server';
+import { auth, currentUser } from '@clerk/nextjs/server';
 import { randomUUID } from 'crypto';
 
 function getHammingDistance(hex1: string, hex2: string): number {
@@ -14,7 +14,16 @@ function getHammingDistance(hex1: string, hex2: string): number {
   return distance;
 }
 
-async function detectAIGenerated(buffer: Buffer) {
+type AICheck = { checked: boolean; isAI: boolean; reason: string };
+
+// If the service cannot answer, the image is unchecked. It must never count as real.
+const AI_CHECK_UNAVAILABLE: AICheck = {
+  checked: false,
+  isAI: false,
+  reason: "AI check unavailable",
+};
+
+async function detectAIGenerated(buffer: Buffer): Promise<AICheck> {
   try {
     const formData = new FormData();
     formData.append('models', 'genai');
@@ -29,22 +38,20 @@ async function detectAIGenerated(buffer: Buffer) {
     });
 
     const result = await response.json();
-    console.log("Sightengine result:", JSON.stringify(result));
+    const aiScore = result?.type?.ai_generated;
 
-    // Handle quota exceeded gracefully
-    if (result?.error?.code === 32 || result?.status === 'failure') {
-      console.warn("Sightengine quota/error — skipping AI check");
-      return { isAI: false, reason: "" };
+    if (!response.ok || result?.status !== 'success' || typeof aiScore !== 'number') {
+      console.warn("Sightengine check failed:", result?.error?.message ?? response.status);
+      return AI_CHECK_UNAVAILABLE;
     }
 
-    const aiScore = result?.type?.ai_generated ?? 0;
     if (aiScore > 0.60) {
-      return { isAI: true, reason: `AI Detected: ${Math.round(aiScore * 100)}%` };
+      return { checked: true, isAI: true, reason: `AI Detected: ${Math.round(aiScore * 100)}%` };
     }
-    return { isAI: false, reason: "" };
+    return { checked: true, isAI: false, reason: "" };
   } catch (error) {
     console.error("Sightengine Error:", error);
-    return { isAI: false, reason: "" };
+    return AI_CHECK_UNAVAILABLE;
   }
 }
 
@@ -53,7 +60,6 @@ export async function POST(request: Request) {
     const { userId } = await auth();
     const data = await request.formData();
     const file = data.get('file') as File;
-    const creatorName = data.get('creatorName') as string || "Authenticated User";
     const title = data.get('title') as string || "";
     const description = data.get('description') as string || "";
     const location = data.get('location') as string || "";
@@ -97,7 +103,10 @@ export async function POST(request: Request) {
     // 4. Save new unique real image + generate certificate
     let certificateId: string | null = null;
 
-    if (!isVerified && !aiCheck.isAI && userId) {
+    if (!isVerified && aiCheck.checked && !aiCheck.isAI && userId) {
+      // Take the name from the signed-in account, not from the form, so it can't be faked.
+      const creatorName = (await currentUser())?.fullName || "Authenticated User";
+
       await prisma.imageRegistry.create({
         data: { hash: generatedHash, creatorName, userId },
       });
@@ -120,7 +129,10 @@ export async function POST(request: Request) {
     return NextResponse.json({
       status: true,
       verified: isVerified,
-      creator: isVerified ? bestMatch?.creatorName : "New Content Registered",
+      creator: isVerified
+        ? bestMatch?.creatorName
+        : certificateId ? "New Content Registered" : "Not registered",
+      aiChecked: aiCheck.checked,
       isAI: aiCheck.isAI,
       aiReason: aiCheck.reason,
       distance: lowestDistance,
