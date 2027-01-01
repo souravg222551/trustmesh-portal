@@ -27,8 +27,8 @@ function describe(result: Result, signedIn: boolean) {
   return {
     title: 'No match found',
     text: signedIn
-      ? 'No registered copy was found, and the image does not look AI-generated.'
-      : 'No registered copy was found, and the image does not look AI-generated. Sign in to register it.',
+      ? 'No registered copy was found, and our check found no sign of AI.'
+      : 'No registered copy was found, and our check found no sign of AI. Sign in to register it.',
     color: 'bg-teal',
   };
 }
@@ -102,7 +102,7 @@ export default function ImageChecker() {
           <input type="file" accept={TYPES.join(',')} onChange={(e) => choose(e.target.files?.[0])} className="sr-only" />
         </label>
         {errorMessage}
-        <p className="mt-4 text-sm text-muted">TrustMesh does not store your image. It is sent to Sightengine for the AI check.</p>
+        <p className="mt-4 text-sm text-muted">TrustMesh does not store your image. It may be sent to Sightengine for a second AI check.</p>
       </div>
     );
   }

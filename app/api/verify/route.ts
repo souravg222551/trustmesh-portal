@@ -2,49 +2,11 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { compareHashes, computeAllHashes } from '@/lib/dhash';
 import { countDailyCheck } from '@/lib/dailyLimit';
+import { checkForAI } from '@/lib/aiCheck';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { randomUUID } from 'crypto';
 
-type AICheck = { checked: boolean; isAI: boolean; reason: string };
-
-// If the service cannot answer, the image is unchecked. It must never count as real.
-const AI_CHECK_UNAVAILABLE: AICheck = {
-  checked: false,
-  isAI: false,
-  reason: "AI check unavailable",
-};
-
-async function detectAIGenerated(buffer: Buffer): Promise<AICheck> {
-  try {
-    const formData = new FormData();
-    formData.append('models', 'genai');
-    formData.append('api_user', process.env.SIGHTENGINE_USER || '');
-    formData.append('api_secret', process.env.SIGHTENGINE_SECRET || '');
-    const blob = new Blob([new Uint8Array(buffer)], { type: 'image/jpeg' });
-    formData.append('media', blob, 'image.jpg');
-
-    const response = await fetch('https://api.sightengine.com/1.0/check.json', {
-      method: 'POST',
-      body: formData,
-    });
-
-    const result = await response.json();
-    const aiScore = result?.type?.ai_generated;
-
-    if (!response.ok || result?.status !== 'success' || typeof aiScore !== 'number') {
-      console.warn("Sightengine check failed:", result?.error?.message ?? response.status);
-      return AI_CHECK_UNAVAILABLE;
-    }
-
-    if (aiScore > 0.60) {
-      return { checked: true, isAI: true, reason: `AI score: ${Math.round(aiScore * 100)}%` };
-    }
-    return { checked: true, isAI: false, reason: "" };
-  } catch (error) {
-    console.error("Sightengine Error:", error);
-    return AI_CHECK_UNAVAILABLE;
-  }
-}
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
@@ -67,7 +29,7 @@ export async function POST(request: Request) {
     const buffer = Buffer.from(await file.arrayBuffer());
 
     // 1. Run AI Detection
-    const aiCheck = await detectAIGenerated(buffer);
+    const aiCheck = await checkForAI(buffer, Boolean(userId));
 
     // 2. Generate perceptual hashes (dHash). The first one is the image as uploaded.
     const hashes = await computeAllHashes(buffer);

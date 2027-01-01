@@ -1,16 +1,16 @@
 import type { Metadata } from 'next';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
+import model from '@/ai-model/results.json';
 import results from '@/benchmark/results.json';
 
 export const metadata: Metadata = {
   title: 'Accuracy | TrustMesh',
-  description: 'How often TrustMesh finds edited copies of an image, measured on 500 photos.',
+  description: 'How often TrustMesh finds edited copies and AI-made images, and how often it is wrong.',
 };
 
 const percent = (part: number, total: number) => {
-  const value = (part / total) * 100;
-  return `${Number.isInteger(value) ? value : value.toFixed(1)}%`;
+  return `${Number(((part / total) * 100).toFixed(1))}%`;
 };
 
 export default function AccuracyPage() {
@@ -57,12 +57,47 @@ export default function AccuracyPage() {
           </p>
         </section>
 
-        <section className="mt-10 max-w-prose">
-          <h2 className="text-2xl font-bold tracking-tight">How to repeat this test</h2>
+        <section id="ai" className="mt-16">
+          <h2 className="text-3xl font-bold tracking-tight">How well our model finds AI images</h2>
+          <p className="mt-3 max-w-prose text-muted">
+            We trained our own model on {model.trainingImages.toLocaleString('en-IN')} images and tested it on images it had never seen. When it is not sure, TrustMesh asks a second service, Sightengine. A certificate always needs both checks.
+          </p>
+          <div className="mt-6 overflow-x-auto bg-white p-5 sm:p-8">
+            <table className="w-full min-w-xl text-left">
+              <thead>
+                <tr className="border-b-2 border-ink text-sm">
+                  <th scope="col" className="pb-2 font-semibold">Test images</th>
+                  <th scope="col" className="pb-2 pl-4 text-right font-semibold">AUC</th>
+                  <th scope="col" className="pb-2 pl-4 text-right font-semibold">Real called AI</th>
+                  <th scope="col" className="pb-2 pl-4 text-right font-semibold">AI not noticed</th>
+                  <th scope="col" className="pb-2 pl-4 text-right font-semibold">Not sure</th>
+                </tr>
+              </thead>
+              <tbody>
+                {model.tests.map((test) => (
+                  <tr key={test.name} className="border-b border-line">
+                    <th scope="row" className="py-2 font-normal">{test.name}</th>
+                    <td className="py-2 pl-4 text-right font-semibold tabular-nums">{test.auc.toFixed(2)}</td>
+                    <td className="py-2 pl-4 text-right tabular-nums">{percent(test.realCalledAI, 1)}</td>
+                    <td className="py-2 pl-4 text-right tabular-nums">{percent(test.aiCalledReal, 1)}</td>
+                    <td className="py-2 pl-4 text-right tabular-nums">{percent(test.notSure, 1)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-4 max-w-prose text-muted">
+            An AUC of 1 is perfect, and 0.5 is a guess. These scores are for the model alone, without Sightengine.
+          </p>
+        </section>
+
+        <section className="mt-12 max-w-prose">
+          <h2 className="text-2xl font-bold tracking-tight">How to repeat the tests</h2>
           <p className="mt-3 text-muted">
-            The test runs the same matching code as this site, on the 500 photos of the public{' '}
+            The copy test runs the same matching code as this site, on the 500 photos of the public{' '}
             <a href="https://github.com/BIDS/BSDS500" className="font-medium text-teal underline">BSDS500 set</a>. The code is in the{' '}
-            <a href="https://github.com/souravg222551/trustmesh-portal/tree/main/benchmark" className="font-medium text-teal underline">benchmark folder</a>. It does not test the AI check, which comes from Sightengine.
+            <a href="https://github.com/souravg222551/trustmesh-portal/tree/main/benchmark" className="font-medium text-teal underline">benchmark folder</a>. The model and its tests are in the{' '}
+            <a href="https://github.com/souravg222551/trustmesh-portal/tree/main/ai-model" className="font-medium text-teal underline">ai-model folder</a>.
           </p>
         </section>
       </main>

@@ -7,18 +7,18 @@ A web portal and Chrome extension that flag AI-generated images and check whethe
 ## Features
 
 - **Free check:** anyone can check an image without an account. An account is needed only to register one.
-- **AI check:** sends the image to the Sightengine API and flags scores above 60%.
+- **AI check:** our own model, a fine-tuned DINOv2, checks the image first. Sightengine is asked when the model is not sure, and always before a certificate is issued.
 - **Near-duplicate matching:** compares 64-bit difference hashes by Hamming distance, so it can match resized, recompressed, rotated and mirrored copies.
 - **Certificates:** a signed-in user gets a certificate with a unique ID for a new image that passes the AI check. If the check is unavailable, no certificate is issued.
 - **Chrome extension:** press a button to label up to 10 images on screen as Verified, Unverified or AI Generated.
 
 ## Tech stack
 
-Next.js, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Clerk, Sharp, Sightengine API, Chrome Extension (Manifest V3)
+Next.js, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Clerk, Sharp, ONNX Runtime, Sightengine API, Chrome Extension (Manifest V3)
 
 ## How verification works
 
-1. The image is checked by Sightengine.
+1. Our own AI model checks the image, and Sightengine gives a second opinion when it is needed.
 2. Sharp shrinks it to 9x8 greyscale, and each pixel is compared with the one to its right to make a 64-bit hash.
 3. The same is done for the image turned by 90, 180 and 270 degrees, and for the mirrored version of each.
 4. All 8 hashes are compared with every registered image. A distance of 12 bits or less counts as a match, or 10 for turned and mirrored versions.
@@ -63,7 +63,7 @@ To limit checks on an existing database, run `prisma/sql/001_daily_usage.sql` on
 2. Select "Load unpacked" and choose the `extension` folder.
 3. Open a page, click the TrustMesh icon and select "Check images on this page".
 
-The images are sent to TrustMesh and Sightengine only when you press the button. To use a local server, change `PORTAL_URL` in `extension/config.js`.
+The images are sent to TrustMesh, and sometimes to Sightengine, only when you press the button. To use a local server, change `PORTAL_URL` in `extension/config.js`.
 
 ## API
 
