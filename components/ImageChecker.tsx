@@ -12,6 +12,7 @@ type Result = {
   creator: string;
   hash: string;
   certificateId: string | null;
+  remaining: number | null;
 };
 
 const MAX_BYTES = 4 * 1024 * 1024; // the live server rejects requests over about 4.5 MB
@@ -133,6 +134,11 @@ export default function ImageChecker() {
             )}
             <button onClick={reset} className="btn-plain">Check another image</button>
           </div>
+          {result.remaining !== null && (
+            <p className="mt-4 text-sm text-muted">
+              {result.remaining} {result.remaining === 1 ? 'check' : 'checks'} left today.
+            </p>
+          )}
         </div>
       </div>
     );
