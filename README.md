@@ -7,7 +7,7 @@ A web portal and Chrome extension that flag AI-generated images and check whethe
 ## Features
 
 - **AI check:** sends the image to the Sightengine API and flags scores above 60%.
-- **Near-duplicate matching:** compares 64-bit difference hashes by Hamming distance, so it can match resized or recompressed copies.
+- **Near-duplicate matching:** compares 64-bit difference hashes by Hamming distance, so it can match resized, recompressed, rotated and mirrored copies.
 - **Certificates:** a signed-in user gets a certificate with a unique ID for a new image that passes the AI check. If the check is unavailable, no certificate is issued.
 - **Chrome extension:** press a button to label up to 10 images on screen as Verified, Unverified or AI Generated.
 
@@ -19,8 +19,9 @@ Next.js, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Clerk, Sharp, Sightengine
 
 1. The image is checked by Sightengine.
 2. Sharp shrinks it to 9x8 greyscale, and each pixel is compared with the one to its right to make a 64-bit hash.
-3. The hash is compared with every registered image. A distance of 12 bits or less counts as a match.
-4. If there is no match, the AI check passed and the user is signed in, the hash and certificate are saved.
+3. The same is done for the image turned by 90, 180 and 270 degrees, and for the mirrored version of each.
+4. All 8 hashes are compared with every registered image. A distance of 12 bits or less counts as a match, or 10 for turned and mirrored versions.
+5. If there is no match, the AI check passed and the user is signed in, the hash and certificate are saved.
 
 ## Run locally
 
@@ -71,6 +72,7 @@ The images are sent to TrustMesh and Sightengine only when you press the button.
 ## Known limits
 
 - The extension skips images over 4 MB.
+- Copies that are cropped by about 20% or more, or tilted by a few degrees, are usually not matched.
 - Each check compares the image with every registered hash, which will be slow for a large registry.
 - AI detection can be wrong. A certificate is not proof that an image is real.
 
