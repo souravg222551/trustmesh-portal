@@ -31,3 +31,12 @@ model Certificate {
   dateTaken     String   @default("")
   createdAt     DateTime @default(now())
 }
+
+// 3. Counts image checks per day, for each visitor, each user and the whole site
+model DailyUsage {
+  key   String
+  day   String
+  count Int    @default(0)
+
+  @@id([key, day])
+}

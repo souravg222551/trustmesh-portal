@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { compareHashes, computeAllHashes } from '@/lib/dhash';
+import { countDailyCheck } from '@/lib/dailyLimit';
 import { auth, currentUser } from '@clerk/nextjs/server';
 import { randomUUID } from 'crypto';
 
@@ -56,6 +57,12 @@ export async function POST(request: Request) {
     const dateTaken = data.get('dateTaken') as string || "";
 
     if (!file) return NextResponse.json({ error: "No file" }, { status: 400 });
+
+    // Stop here when the daily limit is used up, before the paid AI check.
+    const limit = await countDailyCheck(request, userId);
+    if (!limit.allowed) {
+      return NextResponse.json({ status: false, error: limit.message }, { status: 429 });
+    }
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
@@ -121,6 +128,7 @@ export async function POST(request: Request) {
       distance: lowestDistance,
       hash: generatedHash,
       certificateId,
+      remaining: limit.remaining,
     });
 
   } catch (error) {

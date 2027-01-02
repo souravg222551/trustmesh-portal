@@ -55,6 +55,8 @@ npm run dev
 
 Open http://localhost:3000.
 
+To limit checks on an existing database, run `prisma/sql/001_daily_usage.sql` once.
+
 ### Chrome extension
 
 1. Open `chrome://extensions` and turn on Developer mode.
@@ -104,6 +106,7 @@ Run it with `npm run benchmark -- path/to/photos`.
 - The extension skips images over 4 MB.
 - Copies that are cropped by about 20% or more, or tilted by a few degrees, are usually not matched.
 - Each check compares the image with every registered hash, which will be slow for a large registry.
+- Each visitor gets 10 checks a day, each user 20, and the whole site 50. This protects the free AI check.
 - AI detection can be wrong. A certificate is not proof that an image is real.
 
 ## Author
