@@ -48,3 +48,6 @@ next-env.d.ts
 # local databases
 *.db
 *.db-journal
+
+# downloaded during the build by scripts/download-model.mjs
+/ai-model/*.onnx

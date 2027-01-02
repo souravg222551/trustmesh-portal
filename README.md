@@ -7,18 +7,18 @@ A web portal and Chrome extension that flag AI-generated images and check whethe
 ## Features
 
 - **Free check:** anyone can check an image without an account. An account is needed only to register one.
-- **AI check:** sends the image to the Sightengine API and flags scores above 60%.
+- **AI check:** our own model, a fine-tuned DINOv2, checks the image first. Sightengine is asked when the model is not sure, and always before a certificate is issued.
 - **Near-duplicate matching:** compares 64-bit difference hashes by Hamming distance, so it can match resized, recompressed, rotated and mirrored copies.
 - **Certificates:** a signed-in user gets a certificate with a unique ID for a new image that passes the AI check. If the check is unavailable, no certificate is issued.
 - **Chrome extension:** press a button to label up to 10 images on screen as Verified, Unverified or AI Generated.
 
 ## Tech stack
 
-Next.js, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Clerk, Sharp, Sightengine API, Chrome Extension (Manifest V3)
+Next.js, TypeScript, Tailwind CSS, PostgreSQL, Prisma, Clerk, Sharp, ONNX Runtime, Sightengine API, Chrome Extension (Manifest V3)
 
 ## How verification works
 
-1. The image is checked by Sightengine.
+1. Our own AI model checks the image, and Sightengine gives a second opinion when it is needed.
 2. Sharp shrinks it to 9x8 greyscale, and each pixel is compared with the one to its right to make a 64-bit hash.
 3. The same is done for the image turned by 90, 180 and 270 degrees, and for the mirrored version of each.
 4. All 8 hashes are compared with every registered image. A distance of 12 bits or less counts as a match, or 10 for turned and mirrored versions.
@@ -55,13 +55,15 @@ npm run dev
 
 Open http://localhost:3000.
 
+To limit checks on an existing database, run `prisma/sql/001_daily_usage.sql` once.
+
 ### Chrome extension
 
 1. Open `chrome://extensions` and turn on Developer mode.
 2. Select "Load unpacked" and choose the `extension` folder.
 3. Open a page, click the TrustMesh icon and select "Check images on this page".
 
-The images are sent to TrustMesh and Sightengine only when you press the button. To use a local server, change `PORTAL_URL` in `extension/config.js`.
+The images are sent to TrustMesh, and sometimes to Sightengine, only when you press the button. To use a local server, change `PORTAL_URL` in `extension/config.js`.
 
 ## API
 
@@ -104,6 +106,7 @@ Run it with `npm run benchmark -- path/to/photos`.
 - The extension skips images over 4 MB.
 - Copies that are cropped by about 20% or more, or tilted by a few degrees, are usually not matched.
 - Each check compares the image with every registered hash, which will be slow for a large registry.
+- Each visitor gets 10 checks a day, each user 20, and the whole site 50. This protects the free AI check.
 - AI detection can be wrong. A certificate is not proof that an image is real.
 
 ## Author
