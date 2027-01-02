@@ -73,13 +73,16 @@ export async function toViews(image: Buffer): Promise<Float32Array> {
 /** Returns null when the model is not installed or cannot read the image. */
 export async function detectWithOwnModel(image: Buffer): Promise<Detection | null> {
   if (!existsSync(MODEL_FILE)) return null;
+  const start = Date.now();
   try {
     const [{ Tensor }, model, views] = await Promise.all([import('onnxruntime-node'), loadModel(), toViews(image)]);
     const output = await model.run({ pixels: new Tensor('float32', views, [3, 3, CROP, CROP]) });
     const scores = output.score.data as Float32Array;
     const score = (scores[0] + scores[1] + scores[2]) / 3;
     if (!Number.isFinite(score)) return null;
-    return { score, answer: score >= AI_LIMIT ? 'ai' : score < NO_SIGN_LIMIT ? 'no-sign' : 'not-sure' };
+    const answer = score >= AI_LIMIT ? 'ai' : score < NO_SIGN_LIMIT ? 'no-sign' : 'not-sure';
+    console.log(`Own model: ${answer}, score ${score.toFixed(3)}, ${((Date.now() - start) / 1000).toFixed(1)} s`);
+    return { score, answer };
   } catch (error) {
     console.error('Own model error:', error);
     return null;
