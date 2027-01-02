@@ -1,5 +1,6 @@
 {
   "trainingImages": 23554,
+  "smallCopy": { "images": 238, "auc": 0.968, "largeModelAuc": 0.968, "sameAnswer": 0.992 },
   "tests": [
     { "name": "AI tools it never saw", "images": 2002, "auc": 0.954, "realCalledAI": 0.01, "aiCalledReal": 0.085, "notSure": 0.219 },
     { "name": "Images posted on Reddit", "images": 2000, "auc": 0.94, "realCalledAI": 0.013, "aiCalledReal": 0.134, "notSure": 0.404 },

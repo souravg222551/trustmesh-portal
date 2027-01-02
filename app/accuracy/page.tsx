@@ -87,6 +87,9 @@ export default function AccuracyPage() {
             </table>
           </div>
           <p className="mt-4 max-w-prose text-muted">
+            These results are for the full model. The website runs a smaller copy of it, which gave the same answer on {percent(model.smallCopy.sameAnswer, 1)} of {model.smallCopy.images} test images.
+          </p>
+          <p className="mt-4 max-w-prose text-muted">
             An AUC of 1 is perfect, and 0.5 is a guess. These scores are for the model alone, without Sightengine.
           </p>
         </section>
